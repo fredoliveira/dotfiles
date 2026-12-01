@@ -2,7 +2,6 @@
 
 set -eu
 
-{{ if not .is_snyk -}}
 # Hostname
 HOSTNAME_TARGET="{{ .hostname }}"
 if [ -n "$HOSTNAME_TARGET" ] && [ "$(scutil --get ComputerName 2>/dev/null)" != "$HOSTNAME_TARGET" ]; then
@@ -12,7 +11,6 @@ if [ -n "$HOSTNAME_TARGET" ] && [ "$(scutil --get ComputerName 2>/dev/null)" != 
   dscacheutil -flushcache
   echo "Hostname set to $HOSTNAME_TARGET."
 fi
-{{ end -}}
 
 # Keyboard: fast key repeat + repeat on hold (press-and-hold accent popup off)
 defaults write NSGlobalDomain InitialKeyRepeat -int 15

@@ -1,7 +1,5 @@
 export EDITOR="nvim"
-export GOPATH="$HOME/.go"
-export GOBIN="$HOME/.go/bin"
-export PATH="/opt/homebrew/bin:$HOME/.local/bin:$HOME/.bin:$HOME/.cargo/bin:$GOBIN:$PATH"
+export PATH="/opt/homebrew/bin:$HOME/.local/bin:$HOME/.bin:$HOME/.cargo/bin:$PATH"
 export RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/config"
 
 # Aliases
@@ -13,9 +11,7 @@ alias cm="chezmoi"
 alias buu="brew update && brew upgrade"
 alias muu="mise upgrade"
 
-{{ if not .is_snyk -}}
 alias tailscale="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
-{{ end -}}
 
 # Claude
 alias ccc="claude --allow-dangerously-skip-permissions"
@@ -78,9 +74,6 @@ bindkey '^[OB' history-substring-search-down
 # FZF keybindings + completion
 source <(fzf --zsh)
 
-# Forgit
-[ -f $HOMEBREW_PREFIX/share/forgit/forgit.plugin.zsh ] && source $HOMEBREW_PREFIX/share/forgit/forgit.plugin.zsh
-
 # Initialize Zoxide
 eval "$(zoxide init zsh)"
 
@@ -92,10 +85,8 @@ eval "$(mise activate zsh)"
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
-{{ if not .is_snyk -}}
 # atuin
 eval "$(atuin init zsh --disable-up-arrow)"
-{{ end -}}
 
 # starship
 eval "$(starship init zsh)"

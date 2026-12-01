@@ -14,7 +14,7 @@ if [ ! -x /opt/homebrew/bin/brew ]; then
 fi
 eval "$(/opt/homebrew/bin/brew shellenv)"
 
-# Shared CLI packages
+# CLI packages
 brew install \
   zsh \
   fzf \
@@ -27,16 +27,11 @@ brew install \
   btop \
   git \
   git-lfs \
-  forgit \
   mise \
   zoxide \
   gh \
   neovim \
-  starship
-
-{{ if not .is_snyk -}}
-# Extras on personal devices
-brew install \
+  starship \
   atuin \
   libyaml \
   syncthing \
@@ -48,7 +43,6 @@ brew install \
 # Make sure syncthing is running (start is skipped when it already is, so
 # package-list edits don't bounce the service)
 brew services list | grep -qE "^syncthing\s+started" || brew services start syncthing
-{{ end -}}
 
 # Install casks
 {{ if .install_casks -}}
@@ -57,11 +51,7 @@ brew install --cask \
   1password-cli \
   rectangle-pro \
   slack \
-  zed
-
-{{ if not .is_snyk -}}
-# Personal-only casks
-brew install --cask \
+  zed \
   firefox \
   spotify \
   fantastical \
@@ -73,7 +63,6 @@ brew install --cask \
   whatsapp \
   vlc \
   appcleaner
-{{ end -}}
 {{ end -}}
 
 # Desktop-specific packages (brew, casks, fonts, mas apps)
@@ -89,13 +78,11 @@ brew install --cask font-iosevka-nerd-font font-iosevka-term-nerd-font
 # Antidote for zsh
 [ -d "${ZDOTDIR:-$HOME}/.antidote" ] || git clone --depth=1 https://github.com/mattmc3/antidote.git "${ZDOTDIR:-$HOME}/.antidote"
 
-# Mac App Store apps (personal devices only; requires being signed in to the App Store)
-{{ if not .is_snyk -}}
+# Mac App Store apps (requires being signed in to the App Store)
 brew install mas
 mas install 1435957248 # Drafts
 mas install 1475387142 # Tailscale
 mas install 1136220934 # Infuse
-{{ end -}}
 
 # Claude code setup
 command -v claude >/dev/null 2>&1 || curl -fsSL https://claude.ai/install.sh | bash

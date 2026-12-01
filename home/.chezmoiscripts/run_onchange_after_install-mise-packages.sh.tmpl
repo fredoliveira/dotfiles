@@ -1,4 +1,3 @@
-{{ if not .is_snyk -}}
 #!/bin/sh
 # Install mise-managed toolchains. Runs as an "after" script so that
 # ~/.config/mise/config.toml exists by the time it runs.
@@ -12,4 +11,3 @@ set -eu
 eval "$(/opt/homebrew/bin/brew shellenv)"
 
 mise install --yes
-{{ end -}}

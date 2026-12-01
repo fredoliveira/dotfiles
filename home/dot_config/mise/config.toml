@@ -1,9 +1,7 @@
 [tools]
 ruby = "4"
 python = "3"
-pnpm = "11"
 rust = "1"
 uv = "0"
-node = "24"
+node = "26"
 bun = "1"
-go = "1"
