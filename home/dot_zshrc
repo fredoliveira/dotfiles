@@ -1,5 +1,11 @@
+# Keep PATH entries unique (.zprofile, brew shellenv and nested shells all prepend)
+typeset -U path PATH
+
 export EDITOR="nvim"
-export PATH="/opt/homebrew/bin:$HOME/.local/bin:$HOME/.bin:$HOME/.cargo/bin:$PATH"
+export PATH="/opt/homebrew/bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+
+# Emacs keybindings. zsh picks vi mode by default when $EDITOR contains "vi".
+bindkey -e
 export RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/config"
 
 # Aliases
@@ -57,13 +63,15 @@ fi
 source $zsh_plugins
 
 # Completion init: after plugins, so their fpath additions get registered.
-# Full rebuild when the dump is >24h old, otherwise trust the cache (-C).
+# Full check when the dump is >24h old, otherwise trust the cache (-C).
+# compinit only rewrites the dump when completions changed, so touch it to
+# restart the 24h clock either way.
 autoload -Uz compinit
-for _zcompdump in ${ZDOTDIR:-$HOME}/.zcompdump(N.mh+24); do
-  compinit
-done
-compinit -C
-unset _zcompdump
+if [[ -n ${ZDOTDIR:-$HOME}/.zcompdump(#qN.mh+24) ]]; then
+  compinit && touch ${ZDOTDIR:-$HOME}/.zcompdump
+else
+  compinit -C
+fi
 
 # History substring search (both normal and application-mode arrow sequences)
 bindkey '^[[A' history-substring-search-up
