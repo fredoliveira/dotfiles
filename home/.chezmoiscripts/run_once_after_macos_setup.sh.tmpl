@@ -12,10 +12,10 @@ if [ -n "$HOSTNAME_TARGET" ] && [ "$(scutil --get ComputerName 2>/dev/null)" != 
   echo "Hostname set to $HOSTNAME_TARGET."
 fi
 
-# Keyboard: fast key repeat + repeat on hold (press-and-hold accent popup off)
+# Keyboard: fast key repeat; keep the press-and-hold accent popup on (used for typing Portuguese)
 defaults write NSGlobalDomain InitialKeyRepeat -int 15
 defaults write NSGlobalDomain KeyRepeat -int 2
-defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false
+defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool true
 
 # Keyboard: substitutions
 defaults write NSGlobalDomain NSAutomaticCapitalizationEnabled -bool false
