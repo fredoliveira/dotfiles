@@ -1,5 +1,9 @@
 # Home
 
+Host s46
+  HostName 10.0.46.50
+  User s46
+
 Host bowser
 User fred
 Port 300

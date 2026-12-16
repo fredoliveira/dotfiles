@@ -1,4 +1,5 @@
 {
+  "soft_wrap": "editor_width",
   "proxy": "",
   "bottom_dock_layout": "contained",
   "tabs": {
@@ -65,16 +66,18 @@
     "dock": "right"
   },
   "agent": {
+    "threads_sidebar": {
+      "position": "right"
+    },
     "show_turn_stats": true,
-    "sidebar_side": "right",
     "dock": "left",
     "favorite_models": [],
     "model_parameters": []
   },
   "git_panel": {
+    "folder_indicator": "chevron",
     "show_count_badge": false,
     "diff_stats": true,
-    "folder_icons": false,
     "file_icons": true,
     "status_style": "icon",
     "default_width": 300.0,
