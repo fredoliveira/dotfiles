@@ -1,9 +1,5 @@
 # Home
 
-Host s46
-  HostName 10.0.46.50
-  User s46
-
 Host bowser
 User fred
 Port 300
@@ -20,18 +16,3 @@ Port 300
 User fred
 ForwardAgent yes
 IdentityFile ~/.ssh/hosts/key-finland
-
-# Capital Factory
-
-Host n8n.systems.capitalfactory.com
-User ubuntu
-ForwardAgent yes
-IdentityFile ~/.ssh/hosts/key-cfn8n
-
-Host docker.systems.capitalfactory.com
-User ubuntu
-ForwardAgent yes
-
-Host calendar.systems.capitalfactory.com
-User ubuntu
-ForwardAgent yes
