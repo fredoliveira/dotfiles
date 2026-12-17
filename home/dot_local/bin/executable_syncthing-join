@@ -1,0 +1,116 @@
+#!/bin/bash
+#
+# Join this Mac to my Syncthing setup through the hub (bowser).
+#
+# Usage: syncthing-join [ssh-host]
+#   On the hub: adds this Mac as a device and shares every hub folder with it.
+#   On this Mac: adds the hub as an introducer (which brings in the other
+#   devices) and auto-accepts its folders into ~/Documents/sync/<label>.
+#   Shows the plan and asks before changing anything. Safe to rerun.
+#
+# Needs SSH access to the hub, so sign in to 1Password and turn on its SSH
+# agent first. The hub's API key is read and used on the hub only.
+
+set -euo pipefail
+
+HUB=${1:-bowser}
+SYNC_ROOT="$HOME/Documents/sync"
+HUB_CONFIG=${HUB_CONFIG:-/volume1/docker/syncthing/config/config.xml}
+HUB_API=${HUB_API:-http://127.0.0.1:8384/rest}
+ID_RE='^[A-Z2-7]{7}(-[A-Z2-7]{7}){7}$'
+
+die() { echo "syncthing-join: $*" >&2; exit 1; }
+st() { syncthing cli "$@"; }
+
+for c in syncthing jq ssh; do command -v $c >/dev/null || die "$c not found"; done
+MY_ID=$(st show system 2>/dev/null | jq -r .myID) || die "syncthing isn't running (brew services start syncthing)"
+[[ $MY_ID =~ $ID_RE ]] || die "couldn't read this Mac's device ID"
+MY_NAME=$(hostname -s | tr -cd 'A-Za-z0-9-')
+
+# Runs on the hub. "plan" only reads, "apply" makes the changes.
+# Prints the hub's device ID, then one line per folder: id, status, label.
+hub() {
+  ssh "$HUB" sh -s -- "$1" "$MY_ID" "$MY_NAME" "$HUB_CONFIG" "$HUB_API" <<'REMOTE'
+set -eu
+mode=$1 id=$2 name=$3 config=$4 api=$5
+key=$(sed -n 's:.*<apikey>\(.*\)</apikey>.*:\1:p' "$config" | head -1)
+[ -n "$key" ] || { echo "no API key in $config" >&2; exit 1; }
+# The key goes in through stdin so it never shows up in the process list
+call() {
+  path=$1; shift
+  printf 'header = "X-API-Key: %s"\n' "$key" | curl -fsS -m 20 -K - "$@" "$api/$path"
+}
+
+hub_id=$(call system/status | jq -r .myID)
+echo "$hub_id"
+[ "$hub_id" != "$id" ] || { echo "this machine is the hub" >&2; exit 1; }
+
+if [ "$mode" = apply ]; then
+  known=$(call config/devices | jq --arg id "$id" 'any(.[]; .deviceID == $id)')
+  if [ "$known" = false ]; then
+    body=$(jq -nc --arg id "$id" --arg name "$name" '{deviceID: $id, name: $name}')
+    call config/devices -X POST -H 'Content-Type: application/json' -d "$body" >/dev/null
+  fi
+fi
+
+folders=$(call config/folders)
+echo "$folders" | jq -r '.[].id' | while IFS= read -r f; do
+  folder=$(echo "$folders" | jq -c --arg f "$f" '.[] | select(.id == $f)')
+  status=shared
+  if [ "$(echo "$folder" | jq --arg id "$id" 'any(.devices[]; .deviceID == $id)')" = false ]; then
+    status=new
+    if [ "$mode" = apply ]; then
+      body=$(echo "$folder" | jq -c --arg id "$id" '{devices: (.devices + [{deviceID: $id}])}')
+      path=$(jq -nr --arg f "$f" '$f | @uri')
+      call "config/folders/$path" -X PATCH -H 'Content-Type: application/json' -d "$body" >/dev/null
+    fi
+  fi
+  printf '%s\t%s\t%s\n' "$f" "$status" "$(echo "$folder" | jq -r 'if .label == "" then .id else .label end')"
+done
+REMOTE
+}
+
+echo "Checking $HUB..."
+plan=$(hub plan) || die "couldn't read Syncthing's config on $HUB"
+HUB_ID=$(head -1 <<<"$plan")
+[[ $HUB_ID =~ $ID_RE ]] || die "unexpected reply from $HUB"
+folders=$(tail -n +2 <<<"$plan")
+[ -n "$folders" ] || die "$HUB has no folders to share"
+mine=$(st config folders list)
+
+echo
+echo "This Mac: $MY_NAME (${MY_ID%%-*})"
+echo "Hub:      $HUB (${HUB_ID%%-*})"
+echo "Folders, in $SYNC_ROOT:"
+blocked=0
+while IFS=$'\t' read -r id status label; do
+  note="will sync"
+  if grep -qxF -- "$id" <<<"$mine"; then
+    note="already on this Mac"
+    [ "$status" = new ] && note="already on this Mac, will be shared by $HUB"
+  elif [ -e "$SYNC_ROOT/$label" ]; then
+    # Syncthing won't auto-accept a folder into a path that already exists
+    note="BLOCKED: path already exists, move it away first"
+    blocked=1
+  fi
+  echo "  $label: $note"
+done <<<"$folders"
+echo
+[ $blocked = 0 ] || die "nothing changed"
+
+read -r -p "Join? [y/N] " answer
+[[ $answer =~ ^[Yy]$ ]] || die "nothing changed"
+
+# This Mac first, so it's ready to accept folders once the hub offers them
+mkdir -p "$SYNC_ROOT"
+st config defaults folder path set "$SYNC_ROOT"
+if st config devices list | grep -qxF -- "$HUB_ID"; then
+  st config devices "$HUB_ID" introducer set true
+  st config devices "$HUB_ID" auto-accept-folders set true
+else
+  st config devices add --device-id "$HUB_ID" --name "$HUB" --introducer --auto-accept-folders
+fi
+hub apply >/dev/null || die "this Mac is set up, but $HUB isn't. Fix the error above and rerun"
+
+echo "Joined. Folders appear once the two connect, usually within a minute or so."
+echo "Progress: http://127.0.0.1:8384"

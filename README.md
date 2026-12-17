@@ -36,3 +36,15 @@ parent (overwrites existing files):
 ```
 tar -xf obsidian.tar.zst -C ~/Documents
 ```
+
+### Syncthing
+
+On a new Mac, once 1Password's SSH agent works, join the Syncthing setup through
+the NAS:
+
+```
+syncthing-join
+```
+
+It shows the plan and asks first, then syncs every folder on `bowser` into
+`~/Documents/sync`.
