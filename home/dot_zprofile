@@ -1,1 +1,4 @@
 eval "$(/opt/homebrew/bin/brew shellenv)"
+
+# Also needed by non-interactive login shells (zsh -lc), which skip .zshrc
+export PATH="$HOME/.local/bin:$PATH"
