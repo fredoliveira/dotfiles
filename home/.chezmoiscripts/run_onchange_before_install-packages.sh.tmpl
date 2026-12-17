@@ -57,12 +57,7 @@ brew install --cask \
   alfred \
   keyboard-maestro \
   whatsapp \
-  tailscale-app
-{{ end -}}
-
-# Desktop-specific packages (brew, casks, fonts, mas apps)
-{{ if .is_desktop -}}
-brew install --cask \
+  tailscale-app \
   linearmouse \
   betterdisplay
 {{ end -}}
