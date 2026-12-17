@@ -40,9 +40,9 @@ brew install \
 # package-list edits don't bounce the service)
 brew services list | grep -qE "^syncthing\s+started" || brew services start syncthing
 
-# Install casks
+# Install casks (--adopt takes over apps that are already installed instead of failing)
 {{ if .install_casks -}}
-brew install --cask \
+brew install --cask --adopt \
   1password \
   1password-cli \
   rectangle-pro \
@@ -59,7 +59,10 @@ brew install --cask \
   whatsapp \
   tailscale-app \
   linearmouse \
-  betterdisplay
+  betterdisplay \
+  claude \
+  grok-bot \
+  rex-app
 {{ end -}}
 
 # Antidote for zsh
